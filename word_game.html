@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shout &amp; Reveal Word Cards!</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #f59e0b;
+      --bg-card: #ffffff;
+      --bg-reveal: #fef3c7;
+      --bg-body: #f0f4f8;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Comic Sans MS', 'Lexend', system-ui, sans-serif; }
+    body {
+      background: var(--bg-body);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 1rem;
+      max-width: 500px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 1.8rem;
+      color: #312e81;
+      margin: 0.25rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .sub {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin: 0 0 0.75rem;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+    .level-select-container {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 1rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: bold;
+      color: #334155;
+      cursor: pointer;
+      outline: none;
+    }
+    select:focus {
+      border-color: var(--primary);
+    }
+    .card-container {
+      width: 100%;
+      max-width: 500px;
+      perspective: 1000px;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.08), 0 5px 15px rgba(0,0,0,0.04);
+      border: 4px solid #fff;
+      outline: 2px solid #e2e8f0;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .flap-area {
+      position: relative;
+      height: 200px;
+      border-radius: 18px;
+      background: #eef2ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .picture-display {
+      font-size: 6.5rem;
+      user-select: none;
+      animation: bounce 0.5s ease;
+    }
+    
+    .cover-flap.no-anim {
+      transition: none !important;
+    }
+
+    .cover-flap {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+      z-index: 10;
+    }
+    .cover-flap.revealed {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cover-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+    .cover-text {
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+    }
+    .word-area {
+      margin: 1rem 0;
+    }
+    .word-text {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #1e1b4b;
+      margin: 0;
+      word-break: break-word;
+    }
+    .word-phonics-hint {
+      color: #6366f1;
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: -0.25rem;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+    }
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 0.9rem 1.2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+      flex: 1;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .btn-reveal {
+      background: #f59e0b;
+      color: #fff;
+    }
+    .btn-reveal:hover { background: #d97706; }
+    .btn-gotit {
+      background: #10b981;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    .btn-gotit:hover { background: #059669; }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .progress-bar-outer {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      width: 100%;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .celebration {
+      position: absolute;
+      font-size: 2.5rem;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 20;
+      transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    @media (max-width: 480px) {
+      .word-text { font-size: 3.2rem; }
+      .flap-area { height: 160px; }
+      .picture-display { font-size: 5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🗣️ Shout &amp; Reveal!</h1>
+    <p class="sub">Read the word, shout it out, then lift the flap to check!</p>
+  </header>
+
+  <div class="level-select-container">
+    <select id="levelSelect" onchange="changeLevel(this.value)">
+      <!-- Filled via JS -->
+    </select>
+  </div>
+
+  <div class="stats-bar">
+    <span id="cardCounter">Card 1 of 12</span>
+    <span id="starCounter">⭐ Stars: 0</span>
+    <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; flex: none; border-radius: 8px;" onclick="shuffleCurrentLevel()">🔀 Shuffle</button>
+  </div>
+
+  <div class="card-container">
+    <div class="card" id="mainCard">
+      <div id="celebrationContainer"></div>
+      
+      <div class="flap-area">
+        <div class="picture-display" id="pictureEl">🐱</div>
+        <div class="cover-flap" id="coverFlap" onclick="revealPicture()">
+          <div class="cover-icon">🤫</div>
+          <div class="cover-text">Tap to Reveal!</div>
+        </div>
+      </div>
+
+      <div class="word-area">
+        <p class="word-phonics-hint" id="phonicsHintEl">SHORT A</p>
+        <h2 class="word-text" id="wordEl">cat</h2>
+      </div>
+
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn-reveal" onclick="toggleFlap()">
+            👁️ <span id="revealBtnText">Show Picture</span>
+          </button>
+          <button class="btn-secondary" style="flex: 0.5;" onclick="speakWord()" title="Listen">
+            🔊 Hear
+          </button>
+        </div>
+        <button class="btn-gotit" onclick="gotItNext()">
+          ⭐ Shouted it out! Next →
+        </button>
+      </div>
+
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 160+ Words organized across 8 progressive decks
+    const wordDecks = {
+      "level1": {
+        name: "Level 1: Short 'a' (CVC Words)",
+        hint: "Short a",
+        words: [
+          { word: "cat", pic: "🐱" },
+          { word: "hat", pic: "🎩" },
+          { word: "bat", pic: "🦇" },
+          { word: "mat", pic: "🟫" }, // or replace pictureEl with a quick SVG/CSS shape if you want a striped mat
+          { word: "rat", pic: "🐀" },
+          { word: "bag", pic: "🎒" },
+          { word: "tag", pic: "🏷️" },
+          { word: "jam", pic: "🍓" },
+          { word: "ham", pic: "🍖" },
+          { word: "van", pic: "🚐" },
+          { word: "can", pic: "🥫" },
+          { word: "pan", pic: "🍳" },
+          { word: "map", pic: "🗺️" },
+          { word: "cap", pic: "🧢" },
+          { word: "man", pic: "👨" },
+          { word: "tap", pic: "🚰" },
+          { word: "fan", pic: "🪭" },
+          { word: "sad", pic: "😢" },
+          { word: "wax", pic: "🕯️" },
+          { word: "cab", pic: "🚕" }
+        ]
+      },
+      "level2": {
+        name: "Level 2: Short 'e', 'i', 'o', 'u' (CVC Words)",
+        hint: "Short Vowels",
+        words: [
+          { word: "dog", pic: "🐶" },
+          { word: "sun", pic: "☀️" },
+          { word: "pig", pic: "🐷" },
+          { word: "bed", pic: "🛏️" },
+          { word: "red", pic: "🔴" },
+          { word: "hen", pic: "🐔" },
+          { word: "pen", pic: "🖊️" },
+          { word: "ten", pic: "🔟" },
+          { word: "net", pic: "🕸️" },
+          { word: "leg", pic: "🦵" },
+          { word: "pin", pic: "📌" },
+          { word: "tin", pic: "🥫" },
+          { word: "zip", pic: "🤐" },
+          { word: "sit", pic: "🪑" },
+          { word: "dig", pic: "⛏️" },
+          { word: "bib", pic: "👶" },
+          { word: "lip", pic: "👄" },
+          { word: "wig", pic: "🦱" },
+          { word: "log", pic: "🪵" },
+          { word: "fox", pic: "🦊" },
+          { word: "box", pic: "📦" },
+          { word: "hop", pic: "🦘" },
+          { word: "mop", pic: "🧹" },
+          { word: "pot", pic: "🍲" },
+          { word: "top", pic: "🪀" },
+          { word: "bus", pic: "🚌" },
+          { word: "bug", pic: "🪲" },
+          { word: "hug", pic: "🫂" },
+          { word: "mug", pic: "☕" },
+          { word: "cup", pic: "🥤" },
+          { word: "nut", pic: "🥜" },
+          { word: "tub", pic: "🛁" },
+          { word: "mud", pic: "🪵" },
+          { word: "run", pic: "🏃" },
+          { word: "gum", pic: "🍬" }
+        ]
+      },
+      "level3": {
+        name: "Level 3: Blends & Digraphs (sh, ch, th, ck, st...)",
+        hint: "Digraphs & Blends",
+        words: [
+          { word: "fish", pic: "🐟" },
+          { word: "ship", pic: "🚢" },
+          { word: "duck", pic: "🦆" },
+          { word: "frog", pic: "🐸" },
+          { word: "tree", pic: "🌳" },
+          { word: "star", pic: "⭐" },
+          { word: "crab", pic: "🦀" },
+          { word: "drum", pic: "🥁" },
+          { word: "bird", pic: "🐦" },
+          { word: "boat", pic: "⛵" },
+          { word: "milk", pic: "🥛" },
+          { word: "nest", pic: "🪹" },
+          { word: "bell", pic: "🔔" },
+          { word: "gift", pic: "🎁" },
+          { word: "flag", pic: "🚩" },
+          { word: "shell", pic: "🐚" },
+          { word: "tent", pic: "⛺" },
+          { word: "clock", pic: "⏰" },
+          { word: "brush", pic: "🪥" },
+          { word: "truck", pic: "🚚" },
+          { word: "sheep", pic: "🐑" },
+          { word: "shark", pic: "🦈" },
+          { word: "whale", pic: "🐋" },
+          { word: "train", pic: "🚂" },
+          { word: "chin", pic: "🧑" },
+          { word: "ring", pic: "💍" },
+          { word: "king", pic: "👑" },
+          { word: "sing", pic: "🎤" },
+          { word: "lamp", pic: "💡" },
+          { word: "hand", pic: "✋" }
+        ]
+      },
+      "level4": {
+        name: "Level 4: Magic 'e' & Long Vowels",
+        hint: "Long Vowels",
+        words: [
+          { word: "cake", pic: "🎂" },
+          { word: "bike", pic: "🚲" },
+          { word: "kite", pic: "🪁" },
+          { word: "rope", pic: "🪢" },
+          { word: "bone", pic: "🦴" },
+          { word: "rose", pic: "🌹" },
+          { word: "gate", pic: "🚧" },
+          { word: "game", pic: "🎲" },
+          { word: "fire", pic: "🔥" },
+          { word: "hive", pic: "🐝" },
+          { word: "lake", pic: "🏞️" },
+          { word: "wave", pic: "🌊" },
+          { word: "cone", pic: "🍦" },
+          { word: "nose", pic: "👃" },
+          { word: "lime", pic: "🍋" },
+          { word: "cave", pic: "🪨" },
+          { word: "mule", pic: "🫏" },
+          { word: "cube", pic: "🧊" },
+          { word: "tape", pic: "🎞️" },
+          { word: "home", pic: "🏠" },
+          { word: "skate", pic: "🛼" },
+          { word: "slide", pic: "🛝" },
+          { word: "smile", pic: "😊" },
+          { word: "snow", pic: "❄️" }
+        ]
+      },
+      "level5": {
+        name: "Level 5: Animals & Wildlife",
+        hint: "Animal Friends",
+        words: [
+          { word: "lion", pic: "🦁" },
+          { word: "tiger", pic: "🐯" },
+          { word: "bear", pic: "🐻" },
+          { word: "deer", pic: "🦌" },
+          { word: "owl", pic: "🦉" },
+          { word: "bee", pic: "🐝" },
+          { word: "ant", pic: "🐜" },
+          { word: "cow", pic: "🐮" },
+          { word: "goat", pic: "🐐" },
+          { word: "horse", pic: "🐴" },
+          { word: "monkey", pic: "🐒" },
+          { word: "rabbit", pic: "🐰" },
+          { word: "turtle", pic: "🐢" },
+          { word: "snake", pic: "🐍" },
+          { word: "mouse", pic: "🐭" },
+          { word: "camel", pic: "🐫" },
+          { word: "zebra", pic: "🦓" },
+          { word: "spider", pic: "🕷️" },
+          { word: "snail", pic: "🐌" },
+          { word: "fox", pic: "🦊" },
+          { word: "duck", pic: "🦆" },
+          { word: "puppy", pic: "🐶" },
+          { word: "kitten", pic: "🐱" }
+        ]
+      },
+      "level6": {
+        name: "Level 6: Yummy Food & Snacks",
+        hint: "Food & Drinks",
+        words: [
+          { word: "apple", pic: "🍎" },
+          { word: "banana", pic: "🍌" },
+          { word: "grape", pic: "🍇" },
+          { word: "pear", pic: "🍐" },
+          { word: "melon", pic: "🍉" },
+          { word: "carrot", pic: "🥕" },
+          { word: "corn", pic: "🌽" },
+          { word: "milk", pic: "🥛" },
+          { word: "bread", pic: "🍞" },
+          { word: "cheese", pic: "🧀" },
+          { word: "egg", pic: "🥚" },
+          { word: "pie", pic: "🥧" },
+          { word: "cookie", pic: "🍪" },
+          { word: "taco", pic: "🌮" },
+          { word: "pizza", pic: "🍕" },
+          { word: "donut", pic: "🍩" },
+          { word: "honey", pic: "🍯" },
+          { word: "soup", pic: "🥣" },
+          { word: "fish", pic: "🐟" },
+          { word: "rice", pic: "🍚" },
+          { word: "plum", pic: "🔮" },
+          { word: "peach", pic: "🍑" },
+          { word: "lemon", pic: "🍋" }
+        ]
+      },
+      "level7": {
+        name: "Level 7: Things at Home & School",
+        hint: "Everyday Things",
+        words: [
+          { word: "book", pic: "📚" },
+          { word: "ball", pic: "⚽" },
+          { word: "toy", pic: "🧸" },
+          { word: "desk", pic: "🪑" },
+          { word: "rug", pic: "🪵" },
+          { word: "chair", pic: "🪑" },
+          { word: "door", pic: "🚪" },
+          { word: "spoon", pic: "🥄" },
+          { word: "fork", pic: "🍴" },
+          { word: "bowl", pic: "🥣" },
+          { word: "shoe", pic: "👟" },
+          { word: "sock", pic: "🧦" },
+          { word: "coat", pic: "🧥" },
+          { word: "key", pic: "🔑" },
+          { word: "pencil", pic: "✏️" },
+          { word: "paper", pic: "📄" },
+          { word: "crayon", pic: "🖍️" },
+          { word: "window", pic: "🪟" },
+          { word: "mirror", pic: "🪞" },
+          { word: "phone", pic: "📱" },
+          { word: "pillow", pic: "🛌" },
+          { word: "guitar", pic: "🎸" },
+          { word: "drum", pic: "🥁" }
+        ]
+      },
+      "level8": {
+        name: "Level 8: Action Words (What can you do?)",
+        hint: "Actions",
+        words: [
+          { word: "run", pic: "🏃" },
+          { word: "hop", pic: "🦘" },
+          { word: "jump", pic: "🦘" },
+          { word: "swim", pic: "🏊" },
+          { word: "fly", pic: "🪽" },
+          { word: "read", pic: "📖" },
+          { word: "sing", pic: "🎤" },
+          { word: "dance", pic: "💃" },
+          { word: "sleep", pic: "😴" },
+          { word: "sit", pic: "🪑" },
+          { word: "walk", pic: "🚶" },
+          { word: "clap", pic: "👏" },
+          { word: "wave", pic: "👋" },
+          { word: "wash", pic: "🧼" },
+          { word: "eat", pic: "😋" },
+          { word: "drink", pic: "🥤" },
+          { word: "draw", pic: "🎨" },
+          { word: "kick", pic: "⚽" },
+          { word: "climb", pic: "🧗" },
+          { word: "laugh", pic: "😆" }
+        ]
+      }
+    };
+
+    let currentLevelKey = "level1";
+    let activeDeck = [...wordDecks[currentLevelKey].words];
+    let currentIndex = 0;
+    let starsCount = 0;
+    let isRevealed = false;
+
+    const levelSelect = document.getElementById("levelSelect");
+    const coverFlap = document.getElementById("coverFlap");
+    const pictureEl = document.getElementById("pictureEl");
+    const wordEl = document.getElementById("wordEl");
+    const phonicsHintEl = document.getElementById("phonicsHintEl");
+    const cardCounter = document.getElementById("cardCounter");
+    const starCounter = document.getElementById("starCounter");
+    const progressBar = document.getElementById("progressBar");
+    const revealBtnText = document.getElementById("revealBtnText");
+    const celebrationContainer = document.getElementById("celebrationContainer");
+
+    // Initialize level dropdown
+    function initLevels() {
+      levelSelect.innerHTML = "";
+      for (const [key, data] of Object.entries(wordDecks)) {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = `${data.name} (${data.words.length} words)`;
+        levelSelect.appendChild(option);
+      }
+      loadLevel("level1");
+    }
+
+    function loadLevel(key) {
+      currentLevelKey = key;
+      activeDeck = [...wordDecks[key].words];
+      currentIndex = 0;
+      updateCard();
+    }
+
+    function changeLevel(key) {
+      loadLevel(key);
+    }
+
+    function shuffleCurrentLevel() {
+      for (let i = activeDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeDeck[i], activeDeck[j]] = [activeDeck[j], activeDeck[i]];
+      }
+      currentIndex = 0;
+      updateCard();
+      showCelebration("🔀 Shuffled!");
+    }
+
+    function updateCard() {
+      const card = activeDeck[currentIndex];
+      wordEl.textContent = card.word;
+      pictureEl.textContent = card.pic;
+      phonicsHintEl.textContent = wordDecks[currentLevelKey].hint;
+      
+      // Hide picture flap
+      isRevealed = false;
+      //coverFlap.classList.remove("revealed");
+      revealBtnText.textContent = "Show Picture";
+
+      // Stats
+      cardCounter.textContent = `Card ${currentIndex + 1} of ${activeDeck.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / activeDeck.length) * 100}%`;
+    }
+
+    function revealPicture() {
+      if (!isRevealed) {
+        isRevealed = true;
+        coverFlap.classList.add("revealed");
+        revealBtnText.textContent = "Hide Picture";
+        showCelebration("✨ Yay!");
+      }
+    }
+
+    function toggleFlap() {
+      if (isRevealed) {
+        isRevealed = false;
+        coverFlap.classList.remove("revealed");
+        revealBtnText.textContent = "Show Picture";
+      } else {
+        revealPicture();
+      }
+    }
+
+    function gotItNext() {
+      starsCount++;
+      starCounter.textContent = `⭐ Stars: ${starsCount}`;
+      showCelebration("🌟 +1 Star!");
+
+      currentIndex++;
+      if (currentIndex >= activeDeck.length) {
+        currentIndex = 0;
+        showCelebration("🏆 Level Complete! 🏆");
+      }
+
+      // Snap the flap shut with no transition before swapping the next card's text/picture
+      coverFlap.classList.add("no-anim");
+      coverFlap.classList.remove("revealed");
+      void coverFlap.offsetWidth; // force reflow so the shut state is committed
+      updateCard();
+
+      requestAnimationFrame(() => {
+        coverFlap.classList.remove("no-anim");
+      });
+    }
+
+    function gotItNextDep() {
+      // Add a star
+      starsCount++;
+      starCounter.textContent = `⭐ Stars: ${starsCount}`;
+      
+      showCelebration("🌟 +1 Star!");
+
+      // Advance
+      currentIndex++;
+      if (currentIndex >= activeDeck.length) {
+        currentIndex = 0;
+        showCelebration("🏆 Level Complete! 🏆");
+      }
+      
+      setTimeout(() => {
+        updateCard();
+      }, 300);
+    }
+
+    function speakWord() {
+      if ('speechSynthesis' in window) {
+        const text = activeDeck[currentIndex].word;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.85; // slightly slower for clear reading
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function showCelebration(text) {
+      const el = document.createElement("div");
+      el.className = "celebration";
+      el.textContent = text;
+      el.style.left = "50%";
+      el.style.top = "30%";
+      el.style.transform = "translate(-50%, -50%) scale(0.5)";
+      el.style.opacity = "1";
+      
+      celebrationContainer.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.style.transform = "translate(-50%, -100px) scale(1.3)";
+        el.style.opacity = "0";
+      });
+
+      setTimeout(() => {
+        el.remove();
+      }, 700);
+    }
+
+    // Initialize
+    initLevels();
+  </script>
+</body>
+</html>
+
+
